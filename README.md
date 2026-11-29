@@ -3,7 +3,7 @@
 
   <h1>Martin Žůrek</h1>
   <p><b>Cybersecurity Student & Junior Software Engineer</b></p>
-  <p><i>Focusing on Applied Cryptology, RF Fingerprinting & Secure Software Systems</i></p>
+  <p><i>Focusing on RF Fingerprinting & Secure Software Systems</i></p>
 
   <p>
     <a href="mailto:zurek.martin.1@icloud.com"><img src="https://img.shields.io/badge/zurek.martin.1@icloud.com-071018?style=flat&logo=icloud&logoColor=60a5fa&labelColor=0f172a&color=2563eb" alt="Email" /></a>
