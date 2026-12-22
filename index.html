@@ -1,165 +1,74 @@
 <!doctype html>
-<html lang="cs" class="scroll-smooth">
+<html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Martin Žůrek — Portfolio</title>
-        <meta name="description" content="Student kybernetické bezpečnosti, aplikované kryptologie a vývojář." />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Martin Žůrek</title>
+        <meta name="description" content="Martin Žůrek, cybersecurity student and software engineer based in Zlín, Czechia." />
         <meta name="author" content="Martin Žůrek" />
-        <meta name="theme-color" content="#071018" />
+        <meta name="inspiration" content="Layout, motion and interaction concept inspired by https://spencergabor.com/. No code, assets or text were copied; this is an independent implementation." />
+        <meta name="color-scheme" content="dark light" />
+        <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#f9fafd" media="(prefers-color-scheme: light)" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://zurekmartin.cz/" />
-        <link rel="icon" href="https://zurekmartin.cz/assets/logos/zurekmartin_logo.png" type="image/png" />
+        <link rel="canonical" href="https://www.zurekmartin.cz/" />
+        <link rel="icon" href="assets/img/favicon.png" type="image/png" />
 
-        <meta property="og:title" content="Martin Žůrek — Portfolio" />
-        <meta property="og:description" content="Student kybernetické bezpečnosti, aplikované kryptologie a vývojář." />
+        <meta property="og:title" content="Martin Žůrek" />
+        <meta property="og:description" content="Cybersecurity student and software engineer based in Zlín, Czechia." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://zurekmartin.cz/" />
-        <meta property="og:image" content="https://zurekmartin.cz/assets/logos/zurekmartin_logo.png" />
-        <meta property="og:locale" content="cs_CZ" />
+        <meta property="og:url" content="https://www.zurekmartin.cz/" />
+        <meta property="og:image" content="https://www.zurekmartin.cz/assets/img/favicon.png" />
+        <meta property="og:locale" content="en_US" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Martin Žůrek" />
+        <meta name="twitter:description" content="Cybersecurity student and software engineer based in Zlín, Czechia." />
 
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Martin Žůrek — Portfolio" />
-        <meta name="twitter:description" content="Student kybernetické bezpečnosti, aplikované kryptologie a vývojář." />
-        <meta name="twitter:image" content="https://zurekmartin.cz/assets/logos/zurekmartin_logo.png" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none';" />
 
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';" />
+        <link rel="preload" href="assets/fonts/doto-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="assets/fonts/doto-latin-ext-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="assets/fonts/cutive-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="assets/fonts/lekton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 
         <link rel="stylesheet" href="styles.css" />
         <script src="script.js" defer></script>
     </head>
-    <body class="min-h-screen bg-[#071018] text-zinc-200 antialiased selection:bg-blue-500 selection:text-white">
-        <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-md focus:shadow-lg">
-            Přeskočit na obsah
-        </a>
+    <body>
+        <main class="page" id="main">
+            <header class="top">
+                <p class="place">Zlín, Czechia</p>
+                <a class="mail" href="mailto:zurek.martin.1@icloud.com">zurek.martin.1@icloud.com</a>
+            </header>
 
-        <header class="fixed top-4 z-50 left-1/2 w-full max-w-4xl transform -translate-x-1/2">
-            <div class="flex items-center justify-center gap-4 relative">
-                <div class="desktop-pill backdrop-blur-xs border border-white/10 ring-1 ring-white/5 shadow-lg rounded-full px-6 py-3 bg-black/20">
-                    <nav aria-label="Hlavní navigace" class="hidden md:block">
-                        <ul id="desktop-nav" class="flex items-center gap-6 text-gray-200 text-sm sm:text-base">
-                            <li><a href="#hero" class="nav-link hover:text-white/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1" data-section="hero" aria-label="Přejít na úvodní sekci">Úvod</a></li>
-                            <li><a href="#about" class="nav-link hover:text-white/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1" data-section="about" aria-label="Přejít na sekci O mně">O mně</a></li>
-                            <li><a href="#experience" class="nav-link hover:text-white/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1" data-section="experience" aria-label="Přejít na sekci Zkušenosti">Zkušenosti</a></li>
-                            <li><a href="#projects" class="nav-link hover:text-white/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded px-1" data-section="projects" aria-label="Přejít na sekci Projekty">Projekty</a></li>
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </header>
+            <section class="stage" aria-labelledby="name">
+                <h1 class="name" id="name" aria-label="Martin Žůrek">
+                    <span class="word" aria-hidden="true">Martin</span>
+                    <span class="word" aria-hidden="true">Žůrek</span>
+                </h1>
 
-        <div class="mobile-button-container md:hidden" id="mobile-container">
-            <div id="menu-btn" class="backdrop-blur-xs border border-white/10 ring-1 ring-white/5 shadow-lg rounded-full p-3 bg-black/20 text-white">
-                <button type="button" id="icon-menu" class="mobile-menu-trigger focus:outline-none focus:ring-2 focus:ring-blue-400 rounded-full" aria-expanded="false" aria-label="Otevřít hlavní navigaci">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
-                    </svg>
-                </button>
+                <ul class="cards">
+                    <li class="card-item"><a class="card" href="assets/files/AP6BS_fulltext.pdf" target="_blank" rel="noopener" aria-label="Bachelor's thesis, PDF, opens in a new tab"><svg class="art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M29.95 50.93L39.84 41.04C39.18 42.09 38.35 42.92 37.93 44.1C37.49 45.36 37.34 46.61 37.41 47.94C37.48 49.41 37.79 50.74 38.33 52.11C38.9 53.58 39.63 54.84 40.59 56.09C41.57 57.38 42.62 58.43 43.91 59.41C45.16 60.37 46.42 61.1 47.89 61.67C49.26 62.21 50.59 62.52 52.06 62.59C53.39 62.66 54.64 62.51 55.9 62.07C57.08 61.65 57.91 60.82 58.96 60.16C59.55 59.29 60.24 58.61 60.66 57.65C61.09 56.64 61.31 55.64 61.39 54.54C61.47 53.36 61.2 52.29 61.1 51.1L55.5 56.7C54.83 57.12 54.3 57.65 53.55 57.91C52.74 58.2 51.95 58.29 51.1 58.25C50.16 58.2 49.31 58 48.44 57.66C47.5 57.3 46.7 56.83 45.9 56.22C45.08 55.59 44.41 54.92 43.78 54.1C43.17 53.3 42.7 52.5 42.34 51.56C42 50.69 41.8 49.84 41.75 48.9C41.71 48.05 41.8 47.26 42.09 46.45C42.35 45.7 42.88 45.17 43.3 44.5L53.19 34.61C52.77 35.28 52.24 35.81 51.98 36.56C51.69 37.37 51.6 38.16 51.64 39.01C51.69 39.95 51.89 40.8 52.23 41.67C52.6 42.61 53.06 43.41 53.67 44.21C54.3 45.03 54.97 45.7 55.79 46.33C56.59 46.94 57.39 47.4 58.33 47.77C59.2 48.11 60.05 48.31 60.99 48.36C61.84 48.4 62.63 48.31 63.44 48.02C64.19 47.76 64.72 47.23 65.39 46.81C65.83 46.07 66.41 45.5 66.67 44.69C66.95 43.81 67.01 42.94 66.92 42.02C66.82 41 66.39 40.15 66.11 39.16L61.93 43.34C61.64 43.53 61.41 43.76 61.09 43.87C60.74 43.99 60.39 44.03 60.03 44.02C59.62 44 59.26 43.91 58.88 43.76C58.47 43.6 58.12 43.4 57.78 43.14C57.42 42.87 57.13 42.58 56.86 42.22C56.6 41.88 56.4 41.53 56.24 41.12C56.09 40.74 56 40.38 55.98 39.97C55.97 39.61 56.01 39.26 56.13 38.91C56.24 38.59 56.47 38.36 56.66 38.07L66.55 28.18C66.37 28.47 66.14 28.7 66.02 29.02C65.9 29.37 65.86 29.71 65.88 30.08C65.9 30.49 65.98 30.85 66.13 31.23C66.29 31.64 66.49 31.98 66.75 32.33C67.02 32.69 67.31 32.98 67.67 33.25C68.02 33.51 68.36 33.71 68.77 33.87C69.15 34.02 69.51 34.1 69.92 34.12C70.29 34.14 70.63 34.1 70.98 33.98C71.3 33.86 71.53 33.63 71.82 33.45C72 33.16 72.24 32.93 72.35 32.61C72.47 32.26 72.51 31.92 72.49 31.55C72.47 31.14 72.39 30.78 72.24 30.4C72.08 29.99 71.88 29.65 71.62 29.3C71.35 28.94 71.06 28.65 70.7 28.38C70.35 28.12 70.01 27.92 69.6 27.76C69.22 27.61 68.86 27.53 68.45 27.51C68.08 27.49 67.74 27.53 67.39 27.65C67.07 27.76 66.84 28 66.55 28.18C66.37 28.47 66.14 28.7 66.02 29.02C65.9 29.37 65.86 29.71 65.88 30.08C65.9 30.49 65.98 30.85 66.13 31.23C66.29 31.64 66.49 31.98 66.75 32.33C67.02 32.69 67.31 32.98 67.67 33.25C68.02 33.51 68.36 33.71 68.77 33.87C69.15 34.02 69.51 34.1 69.92 34.12C70.29 34.14 70.63 34.1 70.98 33.98C71.3 33.86 71.53 33.63 71.82 33.45L61.93 43.34C61.64 43.53 61.41 43.76 61.09 43.87C60.74 43.99 60.39 44.03 60.03 44.02C59.62 44 59.26 43.91 58.88 43.76C58.47 43.6 58.12 43.4 57.78 43.14C57.42 42.87 57.13 42.58 56.86 42.22C56.6 41.88 56.4 41.53 56.24 41.12C56.09 40.74 56 40.38 55.98 39.97C55.97 39.61 56.01 39.26 56.13 38.91C56.24 38.59 56.47 38.36 56.66 38.07L60.84 33.89C59.85 33.61 59 33.18 57.98 33.08C57.06 32.99 56.19 33.05 55.31 33.33C54.5 33.59 53.93 34.17 53.19 34.61C52.77 35.28 52.24 35.81 51.98 36.56C51.69 37.37 51.6 38.16 51.64 39.01C51.69 39.95 51.89 40.8 52.23 41.67C52.6 42.61 53.06 43.41 53.67 44.21C54.3 45.03 54.97 45.7 55.79 46.33C56.59 46.94 57.39 47.4 58.33 47.77C59.2 48.11 60.05 48.31 60.99 48.36C61.84 48.4 62.63 48.31 63.44 48.02C64.19 47.76 64.72 47.23 65.39 46.81L55.5 56.7C54.83 57.12 54.3 57.65 53.55 57.91C52.74 58.2 51.95 58.29 51.1 58.25C50.16 58.2 49.31 58 48.44 57.66C47.5 57.3 46.7 56.83 45.9 56.22C45.08 55.59 44.41 54.92 43.78 54.1C43.17 53.3 42.7 52.5 42.34 51.56C42 50.69 41.8 49.84 41.75 48.9C41.71 48.05 41.8 47.26 42.09 46.45C42.35 45.7 42.88 45.17 43.3 44.5L48.9 38.9C47.71 38.8 46.64 38.53 45.46 38.61C44.36 38.69 43.36 38.91 42.35 39.34C41.39 39.76 40.71 40.45 39.84 41.04C39.18 42.09 38.35 42.92 37.93 44.1C37.49 45.36 37.34 46.61 37.41 47.94C37.48 49.41 37.79 50.74 38.33 52.11C38.9 53.58 39.63 54.84 40.59 56.09C41.57 57.38 42.62 58.43 43.91 59.41C45.16 60.37 46.42 61.1 47.89 61.67C49.26 62.21 50.59 62.52 52.06 62.59C53.39 62.66 54.64 62.51 55.9 62.07C57.08 61.65 57.91 60.82 58.96 60.16L49.07 70.05C48.02 70.71 47.19 71.55 46.01 71.96C44.75 72.4 43.5 72.55 42.17 72.48C40.69 72.41 39.37 72.1 38 71.56C36.53 70.99 35.27 70.26 34.02 69.31C32.73 68.32 31.68 67.27 30.69 65.98C29.74 64.73 29.01 63.47 28.44 62C27.9 60.63 27.59 59.31 27.52 57.83C27.45 56.5 27.6 55.25 28.04 53.99C28.45 52.81 29.29 51.98 29.95 50.93" /></svg></a></li>
+                    <li class="card-item"><a class="card" href="https://github.com/ZurekMartin" target="_blank" rel="noopener" aria-label="Diploma thesis, opens GitHub in a new tab"><svg class="art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M52.89 60.24C53.07 59.74 53.3 59.31 53.4 58.8C53.49 58.27 53.5 57.77 53.43 57.23C53.36 56.71 53.22 56.24 52.98 55.77C52.75 55.32 52.48 54.94 52.11 54.6C51.77 54.29 51.39 54.06 50.95 53.9C50.52 53.76 50.1 53.71 49.65 53.77C49.2 53.82 48.79 53.97 48.4 54.21C47.99 54.47 47.66 54.79 47.38 55.18C47.07 55.6 46.87 56.03 46.72 56.53C46.57 57.05 46.51 57.54 46.53 58.07C46.54 58.61 46.63 59.1 46.82 59.6C46.99 60.08 47.23 60.49 47.56 60.88C47.87 61.25 48.73 61.28 48.64 61.76C48.32 63.42 48.02 65.36 46.54 66.19C45.65 66.69 45.06 64.92 44.45 64.1C43.82 63.23 43.34 62.36 42.99 61.34C42.63 60.29 42.46 59.27 42.43 58.15C42.41 57.03 42.54 56 42.85 54.93C43.16 53.89 43.58 52.98 44.2 52.09C44.78 51.25 45.44 50.57 46.29 50C47.08 49.46 47.91 49.11 48.86 48.94C49.78 48.77 50.67 48.8 51.58 49.03C52.52 49.27 53.33 49.69 54.09 50.28C54.91 50.91 55.54 51.63 56.08 52.51C56.65 53.43 57.03 54.37 57.28 55.43C57.54 56.53 57.62 57.56 57.54 58.68C57.46 59.79 57.24 60.8 56.83 61.83C56.44 62.82 55.94 63.67 55.24 64.48C54.58 65.23 52.8 65.29 52.97 66.27C53.22 67.8 54.52 69.48 56.07 69.52C57.58 69.55 58.34 67.68 59.17 66.41C60.12 64.96 60.73 63.46 61.13 61.76C61.55 60.01 61.68 58.36 61.53 56.57C61.39 54.8 61 53.2 60.3 51.56C59.64 50.01 58.79 48.68 57.63 47.45C56.54 46.31 55.33 45.44 53.88 44.82C52.49 44.23 51.09 43.96 49.58 44.02C48.07 44.09 46.69 44.48 45.34 45.19C43.93 45.93 42.78 46.91 41.76 48.14C40.67 49.46 39.91 50.86 39.34 52.47C38.74 54.16 38.46 55.78 38.42 57.57C38.38 59.36 38.6 61 39.13 62.72C39.63 64.36 40.59 65.64 41.36 67.19L41.35 78L60.81 78C61.39 77.91 61.93 77.92 62.48 77.74C63.04 77.56 63.52 77.31 63.99 76.97C64.46 76.62 64.84 76.24 65.19 75.77C65.53 75.3 65.78 74.82 65.96 74.26C66.14 73.71 66.13 73.17 66.22 72.59L66.22 44.79C66.13 44.21 66.14 43.67 65.96 43.12C65.78 42.56 65.53 42.08 65.19 41.61C64.84 41.14 64.46 40.76 63.99 40.41C63.52 40.07 63.04 39.83 62.48 39.65C61.93 39.46 61.39 39.47 60.81 39.38L46.14 39.38L46.14 24.71C46.08 24.39 46.09 24.09 45.98 23.78C45.86 23.48 45.71 23.22 45.51 22.97C45.3 22.72 45.07 22.53 44.79 22.36C44.51 22.2 44.22 22.1 43.9 22.04C43.59 21.99 43.28 21.99 42.97 22.04C42.65 22.1 42.36 22.2 42.08 22.36C41.8 22.53 41.57 22.72 41.36 22.97C41.16 23.22 41.01 23.48 40.89 23.78C40.78 24.09 40.79 24.39 40.73 24.71L40.73 39.38L39.19 39.38C38.61 39.47 38.07 39.46 37.52 39.65C36.96 39.83 36.48 40.07 36.01 40.41C35.54 40.76 35.16 41.14 34.81 41.61C34.47 42.08 34.22 42.56 34.04 43.12C33.86 43.67 33.87 44.21 33.78 44.79L33.78 72.59C33.87 73.17 33.86 73.71 34.04 74.26C34.22 74.82 34.47 75.3 34.81 75.77C35.16 76.24 35.54 76.62 36.01 76.97C36.48 77.31 36.96 77.56 37.52 77.74C38.07 77.92 38.61 77.91 39.19 78L41.35 78" /></svg></a></li>
+                    <li class="card-item"><a class="card" href="https://recipes.zurekmartin.cz" target="_blank" rel="noopener" aria-label="SimpleRecipes, opens GitHub in a new tab"><svg class="art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M58.71 47.58L69.84 47.58C70.51 47.83 71.25 47.83 71.77 48.31C72.24 48.73 72.5 49.36 72.5 50C72.5 50.64 72.24 51.27 71.77 51.69C71.25 52.17 70.51 52.17 69.84 52.42L58.71 52.42L58.76 52.46C58.08 54.35 57.81 56.22 56.79 57.95C55.78 59.69 54.54 61.1 52.96 62.35C51.38 63.6 49.72 64.46 47.79 65.05C45.87 65.63 44 65.84 41.99 65.68C39.99 65.52 38.17 65.03 36.36 64.15C34.55 63.27 33.04 62.15 31.68 60.67C30.31 59.2 29.32 57.61 28.58 55.73C27.85 53.86 27.5 52.01 27.5 50C27.5 47.99 27.85 46.14 28.58 44.27C29.32 42.39 30.31 40.8 31.68 39.33C33.04 37.85 34.55 36.73 36.36 35.85C38.17 34.97 39.99 34.48 41.99 34.32C44 34.16 45.87 34.37 47.79 34.95C49.72 35.54 51.38 36.4 52.96 37.65C54.54 38.9 55.78 40.31 56.79 42.05C57.81 43.78 58.57 45.54 58.76 47.54C58.91 49.25 58.39 50.82 57.74 52.42C57.18 53.81 56.5 55.11 55.32 56.05C54.29 56.87 53.01 57.36 51.69 57.26C50.11 57.14 49.01 55.11 47.46 55.44C45.58 55.85 45.06 58.5 43.23 59.07C41.42 59.64 39.34 59.54 37.78 58.47C36.25 57.41 35.71 55.46 35.36 53.63C35.05 51.98 36.24 50.45 35.97 48.79C35.7 47.18 33.62 46.17 33.85 44.56C34.11 42.72 35.42 40.91 37.18 40.32C38.84 39.77 40.27 41.95 42.02 41.83C43.65 41.73 44.62 39.77 46.25 39.72C48.03 39.66 49.83 40.27 51.09 41.53C52.16 42.61 52.41 44.25 52.3 45.77C52.19 47.16 51.31 48.26 50.48 49.4C49.84 50.28 48.89 50.75 48.1 51.51C47.72 51.89 47.51 52.36 47.09 52.69C46.67 53.03 46.23 53.27 45.72 53.43C45.21 53.59 44.71 53.65 44.17 53.62C43.64 53.59 43.15 53.47 42.67 53.24C42.18 53.02 41.77 52.73 41.4 52.34C41.02 51.96 40.75 51.54 40.54 51.05C40.33 50.55 40.22 50.06 40.2 49.53C40.19 48.99 40.26 48.49 40.44 47.99C40.62 47.48 40.87 47.05 41.22 46.64C41.57 46.23 41.96 45.92 42.43 45.67C42.91 45.41 43.38 45.26 43.92 45.19C44.45 45.13 44.95 45.16 45.47 45.29C45.99 45.42 46.44 45.63 46.88 45.94C47.32 46.25 47.67 46.61 47.96 47.06C48.26 47.5 48.46 47.97 48.57 48.49C48.69 49.01 48.7 49.51 48.62 50.04C48.54 50.58 48.28 51.01 48.1 51.51" /></svg></a></li>
+                    <li class="card-item"><a class="card" href="https://blog.zurekmartin.cz" target="_blank" rel="noopener" aria-label="SimpleBlog, opens GitHub in a new tab"><svg class="art" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M72.31 75.89C69.99 76.47 67.97 77.74 65.58 77.57C63.63 77.43 61.47 76.75 60.52 75.05C59.67 73.5 60.12 71.24 61.37 69.99C62.21 69.15 64.59 69.65 64.73 70.84C65.01 73.03 64 75.43 62.21 76.73C60.31 78.11 57.79 77.9 55.47 77.57C53.54 77.3 51.37 76.75 50.42 75.05C49.56 73.5 50.01 71.24 51.26 69.99C52.11 69.15 54.48 69.65 54.63 70.84C54.91 73.03 53.86 75.38 52.1 76.73C50.23 78.18 47.73 77.99 45.37 77.99C42.43 77.99 39.87 77.08 36.95 76.73C33.76 76.35 30.88 76.18 27.69 75.89C29.72 72.11 31.32 68.59 33.58 64.94C36.56 60.15 39.39 55.93 42.84 51.47C46.37 46.91 50.11 43.28 53.79 38.84C58.54 33.11 62.61 27.81 67.26 22C62.03 22.87 56.98 22.46 52.1 24.53C47.13 26.64 42.89 29.6 39.48 33.79C36.27 37.72 34.39 42.25 33.58 47.26C32.74 52.44 34.41 57.19 34.84 62.42C39.64 61.54 44.24 61.76 48.74 59.89C52.17 58.46 54.25 55.48 57.16 53.15L52.95 51.47C56.14 49.73 59.78 49.13 62.21 46.42C64.98 43.32 66.42 39.54 67.26 35.47C68.2 30.92 67.26 26.65 67.26 22" /></svg></a></li>
+                </ul>
 
-                <button type="button" id="panel-close" class="overlay-close focus:outline-none focus:ring-2 focus:ring-blue-400 rounded" aria-label="Zavřít menu">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-
-                <div class="panel-content" aria-hidden="true">
-                    <nav class="overlay-nav" aria-label="Mobilní navigace">
-                        <ul class="flex flex-col gap-2 text-gray-200 text-xl px-6 py-6">
-                            <li><a href="#hero" class="nav-link text-center block hover:text-white/80 transition-all duration-200" data-section="hero" aria-label="Přejít na úvodní sekci">Úvod</a></li>
-                            <li><a href="#about" class="nav-link text-center block hover:text-white/80 transition-all duration-200" data-section="about" aria-label="Přejít na sekci O mně">O mně</a></li>
-                            <li><a href="#experience" class="nav-link text-center block hover:text-white/80 transition-all duration-200" data-section="experience" aria-label="Přejít na sekci Zkušenosti">Zkušenosti</a></li>
-                            <li><a href="#projects" class="nav-link text-center block hover:text-white/80 transition-all duration-200" data-section="projects" aria-label="Přejít na sekci Projekty">Projekty</a></li>
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </div>
-
-        <section id="hero" class="min-h-screen flex items-center justify-center relative text-white hero-bg" aria-label="Úvodní představení">
-            <div id="hero-content" class="text-left px-4 max-w-5xl mx-auto relative z-10"></div>
-
-            <div id="hero-hint" class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-center text-zinc-300 transition-opacity duration-100 z-10 pointer-events-none">
-                <p>Další projekt v přípravě<span class="text-yellow-500 text-sm ml-2" aria-hidden="true">●</span></p>
-            </div>
-        </section>
-
-        <main id="main-content" class="px-4 py-8 max-w-5xl mx-auto">
-            <section id="about" class="py-16 scroll-mt-20" aria-labelledby="about-heading">
-                <h2 id="about-heading" class="text-3xl font-bold text-white mb-8 text-center">O mně</h2>
-                <div class="grid md:grid-cols-2 gap-8">
-                    <article class="text-center md:text-left">
-                        <h3 id="about-subheading" class="text-xl font-semibold mb-4 text-center"></h3>
-                        <div id="about-paragraphs"></div>
-                    </article>
-
-                    <article class="text-center md:text-left">
-                        <h3 id="tech-subheading" class="text-xl font-semibold mb-4 text-center"></h3>
-                        <div id="logos-grid" class="grid grid-cols-4 gap-4" aria-label="Mřížka používaných technologií"></div>
-                    </article>
-                </div>
+                <h2 class="tagline"><span class="part">Cybersecurity student</span> <span class="amp">&amp;</span> <span class="part">software engineer</span></h2>
             </section>
 
-            <section id="experience" class="py-16 scroll-mt-20" aria-labelledby="experience-heading">
-                <h2 id="experience-heading" class="text-3xl font-bold text-white mb-8 text-center">Zkušenosti</h2>
-                <div class="experience-container" id="experience-container">
-                    <div class="experience-info-wrapper">
-                        <button type="button" class="experience-info-trigger" aria-label="Nápověda k sekci zkušeností" aria-describedby="experience-tooltip-text" tabindex="0">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                        </button>
-                        <div id="experience-tooltip-text" class="experience-info-tooltip" role="tooltip">
-                            Kliknutím na položku zobrazíte více info.
-                        </div>
-                    </div>
-                    <svg class="experience-svg" id="experience-svg" aria-hidden="true"></svg>
-                    <div class="experience-nodes" id="experience-nodes"></div>
-                </div>
-            </section>
-
-            <section id="projects" class="py-16 scroll-mt-20" aria-labelledby="proj-heading">
-                <h2 id="proj-heading" class="text-3xl font-bold text-white mb-8 text-center">Projekty</h2>
-                <div class="flex justify-center items-start pb-8">
-                    <div id="bento-grid" class="bg-transparent max-w-5xl w-full grid gap-4" aria-label="Přehled vybraných projektů"></div>
-                </div>
-
-                <h3 id="clients-heading" class="text-2xl font-semibold text-white mb-4 mt-6 text-center"></h3>
-                <div id="other-projects" class="mt-2 flex gap-4 justify-center items-center flex-wrap" aria-label="Logo klienti a spolupráce"></div>
-            </section>
-
-            <p class="hidden md:block text-center text-[12px] text-zinc-500/50 mb-8 select-none tracking-wider" aria-hidden="true">
-                PS: Kdo hledá, najde... (&gt;_)
-            </p>
+            <footer class="bottom">
+                <a class="pill" href="https://github.com/ZurekMartin" target="_blank" rel="noopener me">
+                    <span>GitHub</span>
+                    <svg class="arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                    <span class="sr-only">(opens in a new tab)</span>
+                </a>
+                <a class="pill" href="https://www.linkedin.com/in/zurekmartin/" target="_blank" rel="noopener me">
+                    <span>LinkedIn</span>
+                    <svg class="arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                    <span class="sr-only">(opens in a new tab)</span>
+                </a>
+            </footer>
         </main>
-
-        <footer class="border-t border-white/10 bg-black/20 text-zinc-200 py-6">
-            <div class="max-w-5xl mx-auto px-6 flex flex-col-reverse md:flex-row items-center justify-between gap-1 md:gap-0">
-                <div class="flex flex-col-reverse md:flex-col text-center md:text-left gap-1 md:gap-0 md:space-y-1 py-0 md:py-0">
-                    <p class="text-sm text-zinc-400 mt-1 md:mt-0">
-                        © <span id="footer-year"></span>
-                        <a id="footer-author-link" href="#" class="hover:text-white/80 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded" target="_blank" rel="noopener noreferrer"></a>
-                    </p>
-                    <p id="footer-location" class="text-xs text-zinc-500"></p>
-                </div>
-
-                <nav class="hidden md:flex space-x-6 text-sm" aria-label="Navigace v patičce">
-                    <a href="#hero" class="hover:text-white/80 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded" aria-label="Domů">Domů</a>
-                    <a href="#about" class="hover:text-white/80 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded" aria-label="O mně">O mně</a>
-                    <a href="#experience" class="hover:text-white/80 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded" aria-label="Zkušenosti">Zkušenosti</a>
-                    <a href="#projects" class="hover:text-white/80 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded" aria-label="Projekty">Projekty</a>
-                </nav>
-
-                <div class="text-center md:text-right space-y-1 py-0 md:py-0">
-                    <div class="flex justify-center md:justify-end items-center">
-                        <a id="footer-email" href="#" class="text-sm text-zinc-400 hover:text-white/80 transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 rounded"></a>
-                    </div>
-                    <p class="text-xs text-zinc-500 hidden md:block">Klikněte pro zkopírování e-mailu</p>
-                </div>
-            </div>
-
-            <div id="copy-toast" class="copy-toast hidden" role="status" aria-live="polite"></div>
-        </footer>
     </body>
 </html>
