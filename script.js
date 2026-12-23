@@ -228,6 +228,22 @@
         if (!enabled) reset();
     };
 
+    let origin = null;
+
+    const onDragStart = ({ touches }) => {
+        origin = { x: touches[0].clientX, y: touches[0].clientY };
+    };
+
+    const onDrag = (event) => {
+        const zoomed = window.visualViewport && window.visualViewport.scale > 1;
+        if (!origin || zoomed || event.touches.length > 1 || !event.cancelable) return;
+        const dx = event.touches[0].clientX - origin.x;
+        const dy = event.touches[0].clientY - origin.y;
+        if (dy < Math.abs(dx)) event.preventDefault();
+    };
+
+    window.addEventListener("touchstart", onDragStart, { passive: true });
+    window.addEventListener("touchmove", onDrag, { passive: false });
     motionQuery.addEventListener("change", sync);
     randomize();
     sync();

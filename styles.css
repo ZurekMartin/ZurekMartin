@@ -144,9 +144,6 @@
 
 html {
     background: var(--bg);
-    overflow: hidden;
-    overscroll-behavior: none;
-    touch-action: pinch-zoom;
     color: var(--text-secondary);
     font-family: var(--font-mono);
     -webkit-font-smoothing: antialiased;
@@ -170,8 +167,7 @@ html {
 body {
     min-height: 100svh;
     margin: 0;
-    overflow: hidden;
-    overscroll-behavior: none;
+    overflow-x: clip;
 
     &::before {
         content: "";
@@ -271,6 +267,7 @@ a {
     justify-content: center;
     gap: var(--gap);
     height: 100svh;
+    min-height: 28rem;
     text-shadow: var(--shadow-1);
     padding: max(env(safe-area-inset-top), var(--pad-y)) max(env(safe-area-inset-right), var(--pad))
         max(env(safe-area-inset-bottom), var(--pad-y)) max(env(safe-area-inset-left), var(--pad));
@@ -341,6 +338,7 @@ a {
     align-items: center;
     justify-content: center;
     padding: calc(var(--card) * 0.085) 1rem;
+    touch-action: manipulation;
 }
 
 .card-item {
