@@ -1,11 +1,21 @@
 (() => {
-    const root = document.documentElement;
-    const items = Array.from(document.querySelectorAll(".card-item"));
+    "use strict";
 
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const touchQuery = window.matchMedia("(hover: none)");
+    const root = document.documentElement;
+    root.dataset.wait = "";
+
+    const STEP = 1 / 120;
+    const DRAG = 16;
+    const HOLD = 500;
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    const series = (min, max, steps = 4) =>
+        Array.from({ length: steps }, (_, i) => min * (max / min) ** (i / (steps - 1)));
 
     const shuffle = (values) => {
         const result = [...values];
@@ -16,332 +26,355 @@
         return result;
     };
 
-    const scale = (min, max, steps = 4) =>
-        Array.from({ length: steps }, (_, i) => min * (max / min) ** (i / (steps - 1)));
-
-    const squircle = (n) => {
+    const squircle = (power) => {
+        const axis = (value) => (50 + 50 * Math.sign(value) * Math.abs(value) ** (2 / power)).toFixed(2);
         const points = Array.from({ length: 120 }, (_, i) => {
-            const t = (2 * Math.PI * i) / 120;
-            const c = Math.cos(t);
-            const s = Math.sin(t);
-            const x = 50 + 50 * Math.sign(c) * Math.abs(c) ** (2 / n);
-            const y = 50 + 50 * Math.sign(s) * Math.abs(s) ** (2 / n);
-            return `${x.toFixed(2)}% ${y.toFixed(2)}%`;
+            const angle = (2 * Math.PI * i) / 120;
+            return `${axis(Math.cos(angle))}% ${axis(Math.sin(angle))}%`;
         });
         return `polygon(${points.join(",")})`;
     };
 
-    const randomize = () => {
-        const shapes = shuffle(scale(2.4, 12));
-        const radii = shuffle(scale(24, 36));
+    const randomize = (items) => {
         const palette = ["red", "yellow", "blue", "violet"];
+        const shapes = shuffle(series(2.4, 12));
+        const radii = shuffle(series(24, 36));
         const cardColors = shuffle(palette);
         const cornerColors = shuffle(palette);
 
-        items.forEach((item, index) => {
-            item.style.setProperty("--shape", squircle(shapes[index]));
-            item.style.setProperty("--color", `var(--color-${cardColors[index]})`);
+        items.forEach((item, i) => {
+            item.style.setProperty("--shape", squircle(shapes[i]));
+            item.style.setProperty("--color", `var(--color-${cardColors[i]})`);
         });
-        ["tl", "tr", "br", "bl"].forEach((corner, index) => {
-            root.style.setProperty(`--radius-${corner}`, `${radii[index].toFixed(2)}vmax`);
-            root.style.setProperty(`--corner-${corner}`, `var(--color-${cornerColors[index]})`);
+        ["tl", "tr", "br", "bl"].forEach((corner, i) => {
+            root.style.setProperty(`--radius-${corner}`, `${radii[i].toFixed(2)}vmax`);
+            root.style.setProperty(`--corner-${corner}`, `var(--color-${cornerColors[i]})`);
         });
     };
 
-    const mount = async () => {
-        const faces = ["500 1em Doto", "400 1em 'Cutive Mono'", "400 1em Lekton"].map((face) =>
-            document.fonts.load(face, "Martin Žůrek").catch(() => null)
-        );
-        const timeout = new Promise((resolve) => window.setTimeout(resolve, 1500));
-        await Promise.race([Promise.all(faces), timeout]);
-        requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-                root.dataset.ready = "true";
-            })
-        );
+    const reveal = async () => {
+        const fonts = [
+            ["500 1em Doto", "Martin Žůrek"],
+            ["400 1em 'Cutive Mono'", "Martin"],
+            ["400 1em Lekton", "Martin"],
+        ].map(([font, text]) => document.fonts.load(font, text));
+        const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+        await Promise.race([Promise.allSettled(fonts), timeout]);
+        requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.wait));
     };
 
-    const bodies = items.map((el, index) => ({
-        el,
-        card: el.querySelector(".card"),
-        x: 0,
-        y: 0,
-        s: 1,
-        r: 0,
-        vx: 0,
-        vy: 0,
-        vs: 0,
-        vr: 0,
-        k: 165 - index * 10,
-        c: 9.8 + index * 0.5,
-        cx: 0,
-        cy: 0,
-        left: 0,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        size: 0,
-        reach: 0,
-    }));
+    const createCaptions = (items) => {
+        const arrow = document.querySelector(".arrow");
+        let opened = null;
+        let timer = 0;
 
-    const pointer = { x: -9999, y: -9999, active: false };
-    let running = false;
-    let last = 0;
-    let bound = false;
-
-    const smooth = (t) => t * t * (3 - 2 * t);
-
-    const measure = () => {
-        for (const b of bodies) {
-            const rect = b.el.getBoundingClientRect();
-            b.size = rect.width;
-            b.left = rect.left - b.x;
-            b.right = rect.right - b.x;
-            b.top = rect.top - b.y;
-            b.bottom = rect.bottom - b.y;
-            b.cx = (b.left + b.right) / 2;
-            b.cy = (b.top + b.bottom) / 2;
+        for (const item of items) {
+            const caption = document.createElement("span");
+            caption.className = "caption";
+            caption.setAttribute("aria-hidden", "true");
+            const lines = item.dataset.label.split("|").map((word) => [...word]);
+            lines.at(-1).push(arrow.cloneNode(true));
+            let index = 0;
+            for (const parts of lines) {
+                const line = document.createElement("span");
+                for (const part of parts) {
+                    const letter = document.createElement("span");
+                    letter.style.setProperty("--i", index++);
+                    letter.append(part);
+                    line.append(letter);
+                }
+                caption.append(line);
+            }
+            item.querySelector(".card").append(caption);
         }
-        const minLeft = Math.min(...bodies.map((b) => b.left));
-        const maxRight = Math.max(...bodies.map((b) => b.right));
-        const free = Math.min(minLeft, window.innerWidth - maxRight);
-        const floor = bodies[0].size * (touchQuery.matches ? 1 : 0.5);
-        const reach = clamp(free * 0.5, floor, bodies[0].size * 2.6);
-        for (const b of bodies) b.reach = reach;
+
+        const show = (item) => {
+            clearTimeout(timer);
+            if (item === opened) return;
+            opened?.removeAttribute("data-open");
+            item?.setAttribute("data-open", "");
+            opened = item;
+        };
+
+        const hideSoon = () => {
+            clearTimeout(timer);
+            timer = setTimeout(show, 80, null);
+        };
+
+        return { show, hideSoon, isOpen: (item) => item === opened };
     };
 
-    const frame = (time) => {
-        const dt = Math.min(0.032, (time - last) / 1000 || 0.016);
-        last = time;
-        let energy = 0;
+    const createMotion = (items) => {
+        const row = items[0].parentElement;
+        const bodies = items.map((item, i) => ({
+            item,
+            stiffness: 165 - i * 10,
+            damping: 9.8 + i * 0.5,
+            x: 0,
+            springs: {
+                x: { rest: 0, value: 0, speed: 0, weight: 1 },
+                y: { rest: 0, value: 0, speed: 0, weight: 1 },
+                r: { rest: 0, value: 0, speed: 0, weight: 1 },
+                s: { rest: 1, value: 1, speed: 0, weight: 50 },
+            },
+        }));
+        const bounds = { y: 0, size: 0 };
+        let measured = false;
+        let pointer = null;
+        let held = null;
+        let running = false;
+        let last = 0;
 
-        for (const b of bodies) {
-            let tx = 0;
-            let ty = 0;
-            let ts = 1;
-            let tr = 0;
+        const measure = () => {
+            if (measured) return;
+            const rect = row.getBoundingClientRect();
+            const size = items[0].offsetWidth;
+            for (const body of bodies) {
+                body.x = rect.left + body.item.offsetLeft - row.offsetLeft + size / 2;
+            }
+            bounds.y = (rect.top + rect.bottom) / 2;
+            bounds.size = size;
+            measured = true;
+        };
 
-            if (pointer.active) {
-                const dx = pointer.x - b.cx;
-                const dy = pointer.y - b.cy;
-                const dist = Math.hypot(dx, dy);
-                const influence = 1 - smooth(clamp(dist / (b.size * 0.5 + b.reach), 0, 1));
-                const limit = b.size * 0.26;
-                tx = clamp(dx * 0.3 * influence, -limit, limit);
-                ty = clamp(dy * 0.3 * influence, -limit, limit);
-                ts = 1 + 0.16 * influence;
-                tr = clamp(dx / (b.size * 0.5), -1, 1) * 8 * influence;
+        const pull = (dx, dy, distance) => {
+            const limit = bounds.size / 4;
+            const force = distance && (limit * Math.tanh(distance / (2 * limit))) / distance;
+            return { x: dx * force, y: dy * force, r: clamp(dx / bounds.size, -1, 1) * 8, s: 1.16 };
+        };
+
+        const attract = (dx, dy, distance) => {
+            const limit = bounds.size / 4;
+            const force = 1 - smooth(clamp(distance / bounds.size, 0, 1));
+            return {
+                x: clamp(dx * 0.3 * force, -limit, limit),
+                y: clamp(dy * 0.3 * force, -limit, limit),
+                r: clamp((2 * dx) / bounds.size, -1, 1) * 8 * force,
+                s: 1 + 0.16 * force,
+            };
+        };
+
+        const aim = ({ item, x }) => {
+            if (!pointer || (held && held !== item)) return {};
+            const dx = pointer.x - x;
+            const dy = pointer.y - bounds.y;
+            return (held ? pull : attract)(dx, dy, Math.hypot(dx, dy));
+        };
+
+        const frame = (time) => {
+            if (!running) return;
+            const elapsed = clamp((time - last) / 1000, 0, 0.032);
+            const steps = Math.max(1, Math.ceil(elapsed / STEP));
+            const dt = elapsed / steps;
+            let energy = 0;
+            last = time;
+
+            for (const body of bodies) {
+                const target = aim(body);
+                for (const [name, spring] of Object.entries(body.springs)) {
+                    const goal = target[name] ?? spring.rest;
+                    for (let i = 0; i < steps; i++) {
+                        spring.speed += (body.stiffness * (goal - spring.value) - body.damping * spring.speed) * dt;
+                        spring.value += spring.speed * dt;
+                    }
+                    energy += (Math.abs(spring.speed) + Math.abs(goal - spring.value)) * spring.weight;
+                    body.item.style.setProperty(`--${name}`, spring.value.toFixed(4));
+                }
             }
 
-            b.vx += (b.k * (tx - b.x) - b.c * b.vx) * dt;
-            b.vy += (b.k * (ty - b.y) - b.c * b.vy) * dt;
-            b.vs += (b.k * 1.2 * (ts - b.s) - b.c * b.vs) * dt;
-            b.vr += (b.k * (tr - b.r) - b.c * b.vr) * dt;
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            b.s += b.vs * dt;
-            b.r += b.vr * dt;
+            running = energy > 0.08;
+            if (running) requestAnimationFrame(frame);
+        };
 
-            b.el.style.setProperty("--x", b.x.toFixed(2));
-            b.el.style.setProperty("--y", b.y.toFixed(2));
-            b.el.style.setProperty("--v", b.r.toFixed(3));
-            b.card.style.setProperty("--s", b.s.toFixed(4));
+        const start = () => {
+            if (running) return;
+            running = true;
+            last = performance.now();
+            requestAnimationFrame(frame);
+        };
 
-            energy +=
-                Math.abs(b.vx) + Math.abs(b.vy) + Math.abs(b.vs) * 50 + Math.abs(b.vr) +
-                Math.abs(tx - b.x) + Math.abs(ty - b.y) + Math.abs(ts - b.s) * 50 + Math.abs(tr - b.r);
-        }
+        const follow = (x, y, item = null) => {
+            if (still.matches) return;
+            measure();
+            pointer = { x, y };
+            held = item;
+            start();
+        };
 
-        if (energy < 0.08 && !pointer.active) {
+        const release = () => {
+            if (!pointer) return;
+            pointer = null;
+            held = null;
+            start();
+        };
+
+        const reset = () => {
+            pointer = null;
+            held = null;
             running = false;
-            return;
-        }
-        requestAnimationFrame(frame);
-    };
-
-    const start = () => {
-        if (running) return;
-        running = true;
-        last = performance.now();
-        requestAnimationFrame(frame);
-    };
-
-    const track = ({ clientX, clientY }) => {
-        if (!pointer.active) measure();
-        pointer.x = clientX;
-        pointer.y = clientY;
-        pointer.active = true;
-        start();
-    };
-
-    const release = () => {
-        pointer.active = false;
-        start();
-    };
-
-    const onMove = (event) => {
-        if (event.pointerType !== "touch") track(event);
-    };
-
-    const onLeave = (event) => {
-        if (event.pointerType !== "touch") release();
-    };
-
-    const onTouch = (event) => track(event.touches[0]);
-
-    const onTouchEnd = (event) => {
-        if (!event.touches.length) release();
-    };
-
-    const onResize = () => {
-        if (pointer.active) measure();
-    };
-
-    const reset = () => {
-        pointer.active = false;
-        for (const b of bodies) {
-            b.x = b.y = b.r = b.vx = b.vy = b.vs = b.vr = 0;
-            b.s = 1;
-            b.el.style.removeProperty("--x");
-            b.el.style.removeProperty("--y");
-            b.el.style.removeProperty("--v");
-            b.card.style.removeProperty("--s");
-        }
-    };
-
-    const listeners = [
-        [window, "pointermove", onMove],
-        [window, "resize", onResize],
-        [window, "touchstart", onTouch],
-        [window, "touchmove", onTouch],
-        [window, "touchend", onTouchEnd],
-        [window, "touchcancel", onTouchEnd],
-        [root, "pointerleave", onLeave],
-    ];
-
-    const sync = () => {
-        const enabled = !motionQuery.matches;
-        if (enabled === bound) return;
-        for (const [target, type, handler] of listeners) {
-            if (enabled) target.addEventListener(type, handler, { passive: true });
-            else target.removeEventListener(type, handler);
-        }
-        bound = enabled;
-        if (!enabled) reset();
-    };
-
-    let origin = null;
-
-    const onDragStart = ({ touches }) => {
-        origin = { x: touches[0].clientX, y: touches[0].clientY };
-    };
-
-    const onDrag = (event) => {
-        const zoomed = window.visualViewport && window.visualViewport.scale > 1;
-        if (!origin || zoomed || event.touches.length > 1 || !event.cancelable) return;
-        const dx = event.touches[0].clientX - origin.x;
-        const dy = event.touches[0].clientY - origin.y;
-        if (dy < Math.abs(dx)) event.preventDefault();
-    };
-
-    window.addEventListener("touchstart", onDragStart, { passive: true });
-    window.addEventListener("touchmove", onDrag, { passive: false });
-    let tipped = null;
-    let tipOrigin = null;
-    let swiping = false;
-
-    let hideTimer = 0;
-
-    const buildCaption = (item) => {
-        const caption = document.createElement("span");
-        caption.className = "caption";
-        caption.setAttribute("aria-hidden", "true");
-        let index = 0;
-        const delay = () => `${(0.08 + index++ * 0.025).toFixed(3)}s`;
-        for (const word of item.dataset.label.split("|")) {
-            const line = document.createElement("span");
-            for (const char of word) {
-                const letter = document.createElement("span");
-                letter.textContent = char;
-                letter.style.setProperty("--delay", delay());
-                line.append(letter);
+            for (const { item, springs } of bodies) {
+                for (const [name, spring] of Object.entries(springs)) {
+                    spring.value = spring.rest;
+                    spring.speed = 0;
+                    item.style.removeProperty(`--${name}`);
+                }
             }
-            caption.append(line);
+        };
+
+        const invalidate = () => {
+            measured = false;
+        };
+
+        const nearest = (x, current) => {
+            measure();
+            const distance = (body) => Math.abs(x - body.x) - (body.item === current ? bounds.size * 0.16 : 0);
+            return bodies.reduce((best, body) => (distance(body) < distance(best) ? body : best)).item;
+        };
+
+        const hit = (x, y) => {
+            measure();
+            const item = nearest(x);
+            const body = bodies.find((candidate) => candidate.item === item);
+            const distance = Math.max(Math.abs(x - body.x), Math.abs(y - bounds.y));
+            return distance <= bounds.size / 2 ? item : null;
+        };
+
+        return { follow, release, reset, invalidate, nearest, hit };
+    };
+
+    const bindTouch = (captions, motion) => {
+        const viewport = window.visualViewport;
+        let touch = null;
+        let pinned = false;
+
+        const canPan = () => viewport?.scale > 1.01 || root.scrollHeight > root.clientHeight;
+
+        const syncPan = () => root.toggleAttribute("data-pan", canPan());
+
+        const find = (list) => Array.from(list).find(({ identifier }) => identifier === touch?.id);
+
+        const hold = (item, x, y) => {
+            touch.item = item;
+            captions.show(item);
+            motion.follow(x, y, item);
+        };
+
+        const cancel = () => {
+            if (!touch && !pinned) return;
+            touch = null;
+            pinned = false;
+            captions.show(null);
+            motion.release();
+        };
+
+        const onStart = (event) => {
+            if (event.touches.length > 1) return cancel();
+            const { identifier, clientX, clientY } = event.changedTouches[0];
+            const item = event.target.closest(".card-item");
+            pinned = false;
+            touch = {
+                id: identifier,
+                x: clientX,
+                y: clientY,
+                time: event.timeStamp,
+                item: null,
+                dragged: false,
+                claimed: Boolean(item) && !canPan(),
+                ready: Boolean(item) && captions.isOpen(item),
+            };
+            motion.invalidate();
+            if (item) hold(item, clientX, clientY);
+            else {
+                captions.show(null);
+                motion.release();
+            }
+        };
+
+        const onMove = (event) => {
+            const point = find(event.changedTouches);
+            if (!point) return;
+            const { clientX, clientY } = point;
+            const dx = clientX - touch.x;
+            const dy = clientY - touch.y;
+
+            const dragged = Math.hypot(dx, dy) > DRAG;
+
+            if (!touch.claimed) {
+                if (canPan()) {
+                    if (dragged) cancel();
+                    return;
+                }
+                if (!dx && !dy) return;
+                if (dy > Math.abs(dx) || !event.cancelable) return cancel();
+                touch.claimed = true;
+            }
+
+            if (event.cancelable) event.preventDefault();
+            touch.dragged ||= dragged;
+            const item = touch.item ? motion.nearest(clientX, touch.item) : motion.hit(clientX, clientY);
+            if (item) hold(item, clientX, clientY);
+            else motion.follow(clientX, clientY);
+        };
+
+        const onEnd = (event) => {
+            if (!find(event.changedTouches)) return;
+            const { item, dragged, ready, time } = touch;
+            if (!item) return cancel();
+            const tapped = !dragged && event.timeStamp - time < HOLD;
+            if (!(tapped && ready) && event.cancelable) event.preventDefault();
+            if (!tapped || ready) return cancel();
+            touch = null;
+            pinned = true;
+        };
+
+        new ResizeObserver(syncPan).observe(document.body);
+        viewport?.addEventListener("resize", syncPan);
+        window.addEventListener("touchstart", onStart, { passive: true });
+        window.addEventListener("touchmove", onMove, { passive: false });
+        window.addEventListener("touchend", onEnd, { passive: false });
+        window.addEventListener("touchcancel", cancel);
+        window.addEventListener("resize", cancel);
+        window.addEventListener("contextmenu", (event) => {
+            if (touch?.item) event.preventDefault();
+        });
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) cancel();
+        });
+    };
+
+    const bindMouse = (items, captions, motion) => {
+        const forMouse = (handler) => (event) => {
+            if (event.pointerType === "mouse") handler(event);
+        };
+
+        window.addEventListener("pointermove", forMouse(({ clientX, clientY }) => motion.follow(clientX, clientY)));
+        root.addEventListener("pointerleave", forMouse(motion.release));
+        for (const item of items) {
+            item.addEventListener("pointerenter", forMouse(() => captions.show(item)));
+            item.addEventListener("pointerleave", forMouse(captions.hideSoon));
         }
-        const tail = document.createElement("span");
-        tail.style.setProperty("--delay", delay());
-        tail.append(document.querySelector(".pill .arrow").cloneNode(true));
-        caption.lastChild.append(tail);
-        item.querySelector(".card").append(caption);
     };
 
-    items.forEach(buildCaption);
-
-    const showTip = (item) => {
-        window.clearTimeout(hideTimer);
-        if (item === tipped) return;
-        tipped?.removeAttribute("data-open");
-        tipped = item;
-        if (!item) return;
-        item.setAttribute("data-open", "");
-    };
-
-    const hideTip = () => {
-        window.clearTimeout(hideTimer);
-        hideTimer = window.setTimeout(() => showTip(null), 80);
-    };
-
-    const onTipStart = ({ target, touches }) => {
-        tipOrigin = { x: touches[0].clientX, y: touches[0].clientY };
-        swiping = false;
-        if (!target.closest(".card-item")) showTip(null);
-    };
-
-    const onTipMove = ({ touches }) => {
-        const { clientX, clientY } = touches[0];
-        if (!tipOrigin) return;
-        swiping ||= Math.hypot(clientX - tipOrigin.x, clientY - tipOrigin.y) >= 15;
-        if (!swiping) return;
-        showTip(document.elementFromPoint(clientX, clientY)?.closest(".card-item") ?? null);
-    };
-
-    const onTipEnd = ({ touches }) => {
-        if (touches.length) return;
-        if (swiping) showTip(null);
-        swiping = false;
-        tipOrigin = null;
-    };
-
-    const onCardClick = (event) => {
-        const item = event.currentTarget;
-        if (!touchQuery.matches || !event.detail) return;
-        if (item === tipped) {
-            showTip(null);
-            return;
+    const bindKeyboard = (items, captions) => {
+        for (const item of items) {
+            item.addEventListener("focusin", ({ target }) => {
+                if (target.matches(":focus-visible")) captions.show(item);
+            });
+            item.addEventListener("focusout", captions.hideSoon);
         }
-        event.preventDefault();
-        showTip(item);
     };
 
-    window.addEventListener("touchstart", onTipStart, { passive: true });
-    window.addEventListener("touchmove", onTipMove, { passive: true });
-    window.addEventListener("touchend", onTipEnd, { passive: true });
-    window.addEventListener("touchcancel", onTipEnd, { passive: true });
-    for (const item of items) {
-        item.addEventListener("click", onCardClick);
-        item.addEventListener("pointerenter", (event) => {
-            if (event.pointerType === "mouse") showTip(item);
-        });
-        item.addEventListener("pointerleave", (event) => {
-            if (event.pointerType === "mouse") hideTip();
-        });
-        item.addEventListener("focusin", (event) => {
-            if (event.target.matches(":focus-visible")) showTip(item);
-        });
-        item.addEventListener("focusout", hideTip);
-    }
-    motionQuery.addEventListener("change", sync);
-    randomize();
-    sync();
-    mount();
+    document.addEventListener("DOMContentLoaded", () => {
+        reveal();
+        const items = Array.from(document.querySelectorAll(".card-item"));
+        randomize(items);
+        const captions = createCaptions(items);
+        const motion = createMotion(items);
+        bindTouch(captions, motion);
+        bindMouse(items, captions, motion);
+        bindKeyboard(items, captions);
+        window.addEventListener("resize", motion.invalidate);
+        window.addEventListener("scroll", motion.invalidate, { passive: true });
+        still.addEventListener("change", motion.reset);
+    });
 })();
