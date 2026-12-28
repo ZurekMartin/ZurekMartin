@@ -207,13 +207,6 @@ body {
     }
 }
 
-@media (hover: none) and (pointer: coarse) {
-    body::before {
-        -webkit-mask-image: linear-gradient(transparent 5%, #000 18%, #000 82%, transparent 95%);
-        mask-image: linear-gradient(transparent 5%, #000 18%, #000 82%, transparent 95%);
-    }
-}
-
 h1,
 h2,
 p {
@@ -353,28 +346,32 @@ a {
     filter: drop-shadow(0 12px 16px var(--shade-3));
 
     &:not(:last-child) {
-        margin-right: -6%;
+        margin-right: calc(var(--card) * -0.16);
     }
 
     &:nth-child(1) {
+        --glyph: 0.50;
         --color: var(--color-blue);
         --tilt: 2;
         --lift: 5%;
     }
 
     &:nth-child(2) {
+        --glyph: 0.57;
         --color: var(--color-violet);
         --tilt: -3;
         --lift: -6%;
     }
 
     &:nth-child(3) {
+        --glyph: 0.38;
         --color: var(--color-yellow);
         --tilt: 5;
         --lift: 5%;
     }
 
     &:nth-child(4) {
+        --glyph: 0.53;
         --color: var(--color-red);
         --tilt: -2;
         --lift: -4%;
@@ -388,6 +385,7 @@ a {
 .card {
     position: absolute;
     inset: 0;
+    container-type: inline-size;
     background: var(--color);
     clip-path: var(--shape, inset(0 round 28%));
     outline: none;
@@ -403,8 +401,97 @@ a {
     }
 }
 
+.art,
+.caption {
+    --size: min(var(--text), var(--card) * 0.049);
+    --space: calc(var(--card) * 0.07);
+    --block: var(--size);
+}
+
+.caption {
+    position: absolute;
+    top: calc(50% + var(--card) * var(--glyph) * 0.44 + (var(--space) - var(--block)) / 2);
+    right: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.62em;
+    color: var(--ink);
+    font-family: var(--font-small);
+    font-size: var(--size);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: var(--tracking);
+    text-shadow: none;
+    text-transform: uppercase;
+    -webkit-text-stroke: 0.06em var(--ink);
+    pointer-events: none;
+
+    & span span {
+        display: inline-block;
+        opacity: 0;
+        translate: 0 0.8em;
+        scale: 1 0;
+        transform-origin: bottom;
+        transition:
+            opacity 0.2s var(--ease-sine),
+            translate 0.3s var(--ease-sine),
+            scale 0.3s var(--ease-sine);
+    }
+
+    & .arrow {
+        width: 1.1em;
+        height: 1.1em;
+        margin-left: 0.4em;
+        stroke-width: 2.8;
+        vertical-align: -0.15em;
+        translate: -0.3em 0.3em;
+        transition: translate 0.3s var(--ease-sine);
+    }
+}
+
+@container (width < 12rem) {
+    .art,
+    .caption {
+        --size: min(var(--text), var(--card) * 0.095);
+        --block: calc(var(--size) * 2.35);
+    }
+
+    .caption {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35em;
+        letter-spacing: 0.04em;
+    }
+}
+
+.card-item[data-open] {
+    & .art {
+        translate: 0 calc((var(--space) + var(--block)) / -2);
+        scale: 0.88;
+    }
+
+    & .caption .arrow {
+        translate: 0 0;
+        transition: translate var(--duration) var(--spring) var(--delay);
+    }
+
+    & .caption span span {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+        transition:
+            opacity 0.2s var(--ease-sine) var(--delay),
+            translate var(--duration) var(--spring) var(--delay),
+            scale var(--duration) var(--spring) var(--delay);
+    }
+}
+
 .art {
     display: block;
+    transition:
+        translate var(--duration) var(--spring),
+        scale var(--duration) var(--spring);
     width: 100%;
     height: 100%;
     fill: none;
@@ -492,7 +579,7 @@ a {
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 600px), (orientation: portrait) and (max-width: 1100px) {
     :root {
         --gap: clamp(1.4rem, 4.5vh, 2.4rem);
         --card: min(28svh, 23.5vw);
@@ -543,6 +630,55 @@ a {
     }
 }
 
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 1100px) and (min-height: 561px) {
+    :root {
+        --gap: clamp(2rem, 6svh, 5rem);
+        --card: min(25vw, 15svh);
+        --text: min(2.4vw, 1.25rem);
+    }
+
+    .top {
+        gap: 1.3rem;
+    }
+
+    .name {
+        font-size: min(23vw, 13svh);
+    }
+
+    .tagline {
+        max-width: min(90vw, 20em);
+        font-size: min(3.4vw, 1.9rem);
+    }
+
+    .pill {
+        min-width: 11em;
+        padding: 0.95em 1.4em;
+    }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (min-width: 601px) and (min-height: 561px) {
+    :root {
+        --card: min(28svh, 20.5vw);
+    }
+}
+
+@media (orientation: landscape) and (min-width: 901px) and (min-height: 561px) {
+    :root {
+        --text: clamp(0.9rem, 0.5vw + 0.55rem, 1.1rem);
+    }
+
+    .pill {
+        min-width: 11em;
+        padding: 0.95em 1.5em;
+    }
+}
+
+@media (max-width: 600px), (pointer: coarse), (orientation: portrait) and (max-width: 1100px) {
+    .bottom {
+        gap: 0.75rem;
+    }
+}
+
 @media (max-height: 560px) {
     :root {
         --pad-y: 1.2rem;
@@ -552,6 +688,42 @@ a {
 
     .name {
         font-size: clamp(2rem, 11vh, 5rem);
+    }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+    :root {
+        --pad-y: 3svh;
+        --gap: 5svh;
+        --card: min(31svh, 21vw);
+    }
+
+    .page {
+        min-height: 0;
+    }
+
+    .top {
+        flex-direction: row;
+        gap: 1.5rem;
+    }
+
+    .name {
+        font-size: min(17svh, 9vw);
+        line-height: 0.95;
+        word-spacing: -0.24em;
+    }
+
+    .word {
+        display: inline-block;
+    }
+
+    .tagline {
+        font-size: clamp(0.8rem, 4svh, 1.1rem);
+    }
+
+    .pill {
+        min-width: 9.5rem;
+        padding-block: 0.65rem;
     }
 }
 

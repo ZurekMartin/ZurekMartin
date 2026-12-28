@@ -20,6 +20,8 @@ Zaoblení obrázků: 2,4 až 12, geometricky.
 Poloměry rohových září: 24 až 36vmax, stejným vzorcem.
 Rohy jsou rozptýlené a tlumené. Krytí je 0,16 v tmavém a 0,32 ve světlém režimu.
 
+Rohy a animace jsou stejně výrazné na všech zařízeních. Tablet na šířku vypadá jako desktop, na výšku jako mobil.
+
 Náhoda při načtení
 
 Losuje se nezávisle: zaoblení obrázků, barvy obrázků, poloměry rohů a barvy rohů.
@@ -35,6 +37,7 @@ Text nahoře nastupuje nerušivě.
 
 Interakce
 
+Každý obrázek má popisek uvnitř: myší při najetí ikona vyjede nahoru a pod ní po písmenech naskočí text, dotykem první ťuknutí ukáže popisek a druhé otevře odkaz.
 Obrázky reagují na myš i na přejetí prstem, i když přejetí začne mimo ně. Při omezeném pohybu jsou statické.
 
 Kód a repo

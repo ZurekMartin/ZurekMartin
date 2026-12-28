@@ -3,6 +3,7 @@
     const items = Array.from(document.querySelectorAll(".card-item"));
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const touchQuery = window.matchMedia("(hover: none)");
 
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -104,7 +105,8 @@
         const minLeft = Math.min(...bodies.map((b) => b.left));
         const maxRight = Math.max(...bodies.map((b) => b.right));
         const free = Math.min(minLeft, window.innerWidth - maxRight);
-        const reach = clamp(free * 0.5, bodies[0].size * 0.5, bodies[0].size * 2.6);
+        const floor = bodies[0].size * (touchQuery.matches ? 1 : 0.5);
+        const reach = clamp(free * 0.5, floor, bodies[0].size * 2.6);
         for (const b of bodies) b.reach = reach;
     };
 
@@ -244,6 +246,100 @@
 
     window.addEventListener("touchstart", onDragStart, { passive: true });
     window.addEventListener("touchmove", onDrag, { passive: false });
+    let tipped = null;
+    let tipOrigin = null;
+    let swiping = false;
+
+    let hideTimer = 0;
+
+    const buildCaption = (item) => {
+        const caption = document.createElement("span");
+        caption.className = "caption";
+        caption.setAttribute("aria-hidden", "true");
+        let index = 0;
+        const delay = () => `${(0.08 + index++ * 0.025).toFixed(3)}s`;
+        for (const word of item.dataset.label.split("|")) {
+            const line = document.createElement("span");
+            for (const char of word) {
+                const letter = document.createElement("span");
+                letter.textContent = char;
+                letter.style.setProperty("--delay", delay());
+                line.append(letter);
+            }
+            caption.append(line);
+        }
+        const tail = document.createElement("span");
+        tail.style.setProperty("--delay", delay());
+        tail.append(document.querySelector(".pill .arrow").cloneNode(true));
+        caption.lastChild.append(tail);
+        item.querySelector(".card").append(caption);
+    };
+
+    items.forEach(buildCaption);
+
+    const showTip = (item) => {
+        window.clearTimeout(hideTimer);
+        if (item === tipped) return;
+        tipped?.removeAttribute("data-open");
+        tipped = item;
+        if (!item) return;
+        item.setAttribute("data-open", "");
+    };
+
+    const hideTip = () => {
+        window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => showTip(null), 80);
+    };
+
+    const onTipStart = ({ target, touches }) => {
+        tipOrigin = { x: touches[0].clientX, y: touches[0].clientY };
+        swiping = false;
+        if (!target.closest(".card-item")) showTip(null);
+    };
+
+    const onTipMove = ({ touches }) => {
+        const { clientX, clientY } = touches[0];
+        if (!tipOrigin) return;
+        swiping ||= Math.hypot(clientX - tipOrigin.x, clientY - tipOrigin.y) >= 15;
+        if (!swiping) return;
+        showTip(document.elementFromPoint(clientX, clientY)?.closest(".card-item") ?? null);
+    };
+
+    const onTipEnd = ({ touches }) => {
+        if (touches.length) return;
+        if (swiping) showTip(null);
+        swiping = false;
+        tipOrigin = null;
+    };
+
+    const onCardClick = (event) => {
+        const item = event.currentTarget;
+        if (!touchQuery.matches || !event.detail) return;
+        if (item === tipped) {
+            showTip(null);
+            return;
+        }
+        event.preventDefault();
+        showTip(item);
+    };
+
+    window.addEventListener("touchstart", onTipStart, { passive: true });
+    window.addEventListener("touchmove", onTipMove, { passive: true });
+    window.addEventListener("touchend", onTipEnd, { passive: true });
+    window.addEventListener("touchcancel", onTipEnd, { passive: true });
+    for (const item of items) {
+        item.addEventListener("click", onCardClick);
+        item.addEventListener("pointerenter", (event) => {
+            if (event.pointerType === "mouse") showTip(item);
+        });
+        item.addEventListener("pointerleave", (event) => {
+            if (event.pointerType === "mouse") hideTip();
+        });
+        item.addEventListener("focusin", (event) => {
+            if (event.target.matches(":focus-visible")) showTip(item);
+        });
+        item.addEventListener("focusout", hideTip);
+    }
     motionQuery.addEventListener("change", sync);
     randomize();
     sync();
